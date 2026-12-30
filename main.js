@@ -81,6 +81,8 @@ $(document).ready( function() {
           value = value.replace("@", "[]");
         }
 
+        value = value.trim().replace(/\s+/g, "_");
+
         if (name == "cost") {
           if (value != "") {
             value = value + $(".curreny-button").text();
