@@ -1,166 +1,250 @@
-$(document).ready( function() {
-  $(".currency-dropdown a").click( function(event) {
-    event.preventDefault();
-    var value = $(this).attr("value");
-    $(".curreny-button").text(value);
-  });
+document.addEventListener("DOMContentLoaded", function () {
+  var form = document.getElementById("contactinfo");
+  var output = document.getElementById("result");
+  var issuesEl = document.getElementById("issues");
+  var copyButton = document.getElementById("copy-button");
+  var themeToggle = document.getElementById("theme-toggle");
 
-  $("input[name=relay-type]").click( function(event) {
-    var nodeType = $(this).val()
-    var isExitNode = (nodeType == "exit");
+  function updateConditionalFields() {
+    var exit = form.querySelector('input[name="relay-type"][value="exit"]').checked;
+    form.querySelectorAll(".exit-relay-only").forEach(function (el) {
+      el.hidden = !exit;
+    });
 
-    $(".exit-relay-only").each(function(i, v) {
-      if (isExitNode) {
-          $(v).removeClass("hide");
-      } else {
-          $(v).addClass("hide");
+    var trafficType = form.querySelector('input[name="trafficaccttype"]:checked').value;
+    document.getElementById("trafficacct-group").hidden = trafficType !== "metered";
+
+    var offlineKey = form.querySelector('input[name="offlinemasterkey"]:checked').value;
+    document.getElementById("signingkeylifetime-group").hidden = offlineKey !== "y";
+  }
+
+  function buildContactInfo() {
+    var values = [];
+    var elements = form.querySelectorAll("input, select");
+
+    elements.forEach(function (el) {
+      if (el.classList.contains("dont-generate") || el.closest("[hidden]")) {
+        return;
+      }
+
+      var name = el.id;
+
+      if (el.type === "radio") {
+        if (el.checked) {
+          values.push(el.name + ":" + el.value);
+        }
+        return;
+      }
+
+      if (el.tagName === "SELECT") {
+        if (el.classList.contains("dnslocation-select")) {
+          return;
+        }
+        if (el.value !== "" && el.value !== "dontknow") {
+          values.push(name + ":" + el.value);
+        }
+        return;
+      }
+
+      var value = el.value;
+      if (name === "email" || name === "xmpp" || name === "abuse") {
+        value = value.replace("@", "[]");
+      }
+      value = value.trim().replace(/\s+/g, "_");
+
+      if (name === "cost" && value !== "") {
+        value += document.getElementById("currency").value;
+      }
+
+      if (value !== "") {
+        values.push(name + ":" + value);
       }
     });
-  });
 
-  $("input[name=trafficaccttype]").click( function(event) {
-    var value = $(this).val();
-    if (value == "metered") {
-      $("#trafficacct").removeClass("hide");
-    } else {
-      $("#trafficacct").addClass("hide");
-    }
-  });
-
-  $("input[name=offlinemasterkey]").click( function(event) {
-    var value = $(this).val();
-    if (value == "y") {
-      $(".offlinemasterkey-y").removeClass("hide");
-    } else {
-      $(".offlinemasterkey-y").addClass("hide");
-    }
-  });
-
-  $(".turn-it-on").click( function(event) {
-    var element = $(this);
-    var turnOnKey = "." + element.attr("name") + "-" + element.attr("value");
-
-    var turnOnElements = $(turnOnKey);
-    var turnOnElementsLength = turnOnElements.length;
-
-    for (var i = 0; i < turnOnElementsLength; i++) {
-      $(turnOnElements[i]).removeClass("hide");
-    }
-  });
-
-  $("#generate-button").click(function(event) {
-    var result = new Array();
-    result.push("ContactInfo");
-    event.preventDefault();
-
-    var inputs = $("input");
-    var inputsLength = inputs.length;
-    for (var i = 0; i < inputsLength; i++) {
-      var element = $(inputs[i]);
-      if (element.hasClass("dont-generate")) {
-        continue;
-      }
-      var name = element.attr("id");
-      var type = element.attr("type");
-
-      if (type == "checkbox") {
-        if (element.prop("checked")) {
-          result.push(name + ":y");
-        } else {
-          //value = "n";
-        }
-      }  else if (type == "radio") {
-        name = element.attr("name");
-        var value = element.val();
-        if (element.is(":checked")) {
-          result.push(name + ":" + value);
-        }
-      } else {
-        var value = element.val();
-        if (name == "email" || name == "xmpp" || name == "abuse") {
-          value = value.replace("@", "[]");
-        }
-
-        value = value.trim().replace(/\s+/g, "_");
-
-        if (name == "cost") {
-          if (value != "") {
-            value = value + $(".curreny-button").text();
-          }
-        }
-
-        if (value != "") {
-          result.push(name + ":" + value);
-        }
-      }
-    }
-
-    var selects = $("select");
-    var selectsLength = selects.length;
-    for (var i = 0; i < selectsLength; i++) {
-      var element = $(selects[i]);
-      if (element.hasClass("dnslocation-select")) {
-        continue;
-      }
-      var name = element.attr("id");
-      var value = element.val();
-      if (value != "dontknow" && value != "") {
-        result.push(name + ":" + value);
-      }
-    }
-
-    var dnslocations = new Array();
-    $(".dnslocation-select").each(function(i, element) {
-      var value = $(element).val();
-      if (value != "" && value != "dontknow") {
-        dnslocations.push(value);
+    var dnslocations = [];
+    form.querySelectorAll(".dnslocation-select").forEach(function (el) {
+      if (!el.closest("[hidden]") && el.value !== "" && el.value !== "dontknow") {
+        dnslocations.push(el.value);
       }
     });
     if (dnslocations.length > 0) {
-      result.push("dnslocation:" + dnslocations.join(","));
+      values.push("dnslocation:" + dnslocations.join(","));
     }
 
-    var trafficacct = $("input[name='trafficaccttype']:checked").val();
-    if (trafficacct == "metered") {
-      var meteredValue = $("#trafficacct").val();
-      if (meteredValue != "") {
-        result.push("trafficacct:" + meteredValue);
+    var trafficType = form.querySelector('input[name="trafficaccttype"]:checked').value;
+    if (trafficType === "metered") {
+      var metered = document.getElementById("trafficacct").value.trim();
+      if (metered !== "") {
+        values.push("trafficacct:" + metered);
       }
-    } else if (trafficacct == "unmetered") {
-      result.push("trafficacct:unmetered");
+    } else if (trafficType === "unmetered") {
+      values.push("trafficacct:unmetered");
     }
 
-    $("#result").val(result.join(" "));
-  })
-
-  $(".exit-relay-only").each(function(i, v) {
-    $(v).addClass("hide");
-  });
-
-  $($("input[name=relay-type]")[1]).click();
-
-  var themeToggle = $("#theme-toggle");
-
-  function updateThemeButton() {
-    var isDark = document.documentElement.getAttribute("data-theme") == "dark";
-    themeToggle.text(isDark ? "Light mode" : "Dark mode").attr("aria-pressed", isDark);
+    return "ContactInfo" + (values.length ? " " + values.join(" ") : "");
   }
 
-  themeToggle.click(function() {
-    var theme = document.documentElement.getAttribute("data-theme") == "dark" ? "light" : "dark";
+  function validate() {
+    var issues = [];
+    var email = document.getElementById("email").value.trim();
+    if (email !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      issues.push("Email does not look like a valid address.");
+    }
+
+    var pgp = document.getElementById("pgp").value.trim();
+    if (pgp !== "" && !/^[a-fA-F0-9]{40}$/.test(pgp)) {
+      issues.push("PGP fingerprint should be exactly 40 hexadecimal characters.");
+    }
+
+    var otr3 = document.getElementById("otr3").value.trim();
+    if (otr3 !== "" && !/^[a-fA-F0-9]{40}$/.test(otr3)) {
+      issues.push("OTR v3 fingerprint should be exactly 40 hexadecimal characters.");
+    }
+
+    var cost = document.getElementById("cost").value.trim();
+    if (cost !== "" && !/^\d+\.\d{2}$/.test(cost)) {
+      issues.push("Monthly cost should have two decimal places (e.g. 10.70).");
+    }
+
+    var url = document.getElementById("url").value.trim();
+    var proof = form.querySelector('input[name="proof"]:checked');
+    if (url !== "" && (!proof || proof.value === "dontknow")) {
+      issues.push("URL is set but no proof method is selected.");
+    }
+
+    var trafficType = form.querySelector('input[name="trafficaccttype"]:checked').value;
+    if (trafficType === "metered" && document.getElementById("trafficacct").value.trim() === "") {
+      issues.push("Metered traffic accounting needs a monthly traffic value in GiB.");
+    }
+
+    return issues;
+  }
+
+  function updateCounts() {
+    document.querySelectorAll("details.panel").forEach(function (panel) {
+      var keys = {};
+      var filled = {};
+
+      panel.querySelectorAll("input, select").forEach(function (el) {
+        if (el.type === "hidden" || el.closest("[hidden]")) {
+          return;
+        }
+
+        if (el.type === "radio") {
+          var radioKey = "radio:" + el.name;
+          keys[radioKey] = true;
+          if (el.checked && el.value !== "dontknow") {
+            filled[radioKey] = true;
+          }
+          return;
+        }
+
+        if (el.classList.contains("dont-generate")) {
+          return;
+        }
+
+        if (el.classList.contains("dnslocation-select")) {
+          keys.dnslocation = true;
+          if (el.value !== "" && el.value !== "dontknow") {
+            filled.dnslocation = true;
+          }
+          return;
+        }
+
+        if (!el.id) {
+          return;
+        }
+
+        keys["field:" + el.id] = true;
+        var value = el.value.trim();
+        if (value !== "" && value !== "dontknow") {
+          filled["field:" + el.id] = true;
+        }
+      });
+
+      var total = Object.keys(keys).length;
+      var count = Object.keys(filled).length;
+      var countEl = panel.querySelector("[data-count]");
+      if (countEl) {
+        countEl.textContent = total ? count + "/" + total : "";
+      }
+    });
+  }
+
+  function renderIssues(issues) {
+    issuesEl.innerHTML = "";
+    issues.forEach(function (issue) {
+      var li = document.createElement("li");
+      li.textContent = issue;
+      issuesEl.appendChild(li);
+    });
+    issuesEl.hidden = issues.length === 0;
+  }
+
+  function update() {
+    updateConditionalFields();
+    output.value = buildContactInfo();
+    renderIssues(validate());
+    updateCounts();
+  }
+
+  form.addEventListener("input", update);
+  form.addEventListener("change", update);
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    update();
+  });
+
+  copyButton.addEventListener("click", function () {
+    function done() {
+      copyButton.textContent = "Copied!";
+      setTimeout(function () {
+        copyButton.textContent = "Copy";
+      }, 1200);
+    }
+
+    function legacyCopy() {
+      output.select();
+      document.execCommand("copy");
+      if (window.getSelection) {
+        window.getSelection().removeAllRanges();
+      }
+      done();
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(output.value).then(done).catch(legacyCopy);
+    } else {
+      legacyCopy();
+    }
+  });
+
+  function updateThemeButton() {
+    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    themeToggle.textContent = isDark ? "Light mode" : "Dark mode";
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+  }
+
+  themeToggle.addEventListener("click", function () {
+    var theme = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", theme);
-    try { localStorage.setItem("theme", theme); } catch (e) {}
+    try {
+      localStorage.setItem("theme", theme);
+    } catch (e) {}
     updateThemeButton();
   });
 
-  updateThemeButton();
-
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(event) {
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function (event) {
     var stored;
-    try { stored = localStorage.getItem("theme"); } catch (e) {}
+    try {
+      stored = localStorage.getItem("theme");
+    } catch (e) {}
     if (!stored) {
       document.documentElement.setAttribute("data-theme", event.matches ? "dark" : "light");
       updateThemeButton();
     }
   });
+
+  updateThemeButton();
+  update();
 });
