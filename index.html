@@ -1,12 +1,8 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- Required meta tags -->
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-
-    <!-- Bootstrap CSS -->
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" integrity="sha384-WskhaSGFgHYWDcbwN70/dfYBj47jz9qbsMId/iRN3ewGhXQFZCSftd1LZCfmhktB" crossorigin="anonymous">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="main.css">
     <script>
       (function () {
@@ -21,441 +17,387 @@
     <title>Tor ContactInfo Generator</title>
   </head>
   <body>
-    <div class="container">
-      <div class="row align-items-center">
-        <h1>Tor ContactInfo Generator</h1>
-        <button id="theme-toggle" type="button" class="btn btn-sm btn-outline-secondary ml-auto">Dark mode</button>
-      </div>
-      <div class="row">
-        <p>This page aims to make it easy to create a ContactInfo string which is in accordance with <a href="https://nusenu.github.io/ContactInfo-Information-Sharing-Specification">this specification</a>.
-        The generator creates a single output line that can easily be copied into your relay's torrc configuration file. After changing your torrc you have to reload your tor daemon.
-        </p>
-      </div>
-      <div class="row">
-        <form id="contactinfo" data-toggle="validator" role="form">
-          <div class="card">
-            <div class="card-header">Contact Info</div>
-            <div class="card-body">
-              <div class="form-group row">
-                <label for="email" class="col-sm-3 col-form-label">Email </label>
-                <div class="col-sm-9">
-                  <input type="email" class="form-control" id="email" name="email" data-error="Email address is required" required>
-                  <small id="email-help" class="form-text text-muted">This field contains the email address of the technical contact managing this Tor relay.</small>
-                </div>
-              </div>
-              <div class="form-group row">
-                <label for="url" class="col-sm-3 col-form-label">URL</label>
-                <div class="col-sm-9">
-                  <input type="text" class="form-control" id="url" name="url" maxlength="400">
-                  <small id="operatorurl-help" class="form-text text-muted">This field contains an URL (or hostname) pointing to the website (or domain) of the entity (organization or person) responsible for this Tor relay.</small>
-                </div>
-              </div>
-              <div class="form-group row">
-                <label for="proof" class="col-sm-3 col-form-label">What proof method would you like to use?</label>
-                <div class="col-sm-9">
-                  <input type="radio" name="proof" value="uri-rsa" class=""> <a href="https://nusenu.github.io/ContactInfo-Information-Sharing-Specification/#uri-rsa">uri-rsa</a> (recommended) &nbsp;&nbsp;&nbsp;
-                  <input type="radio" name="proof" value="dns-rsa" class=""> <a href="https://nusenu.github.io/ContactInfo-Information-Sharing-Specification/#dns-rsa">dns-rsa</a> &nbsp;&nbsp;&nbsp;
-                  <input type="radio" name="proof" value="dontknow" class="dont-generate" checked> None
-                  <small id="proof-help" class="form-text text-muted">The <a href="https://nusenu.github.io/ContactInfo-Information-Sharing-Specification/#proof">proof</a> field allows operators to make their URL value (previous field) verifyable (protected against spoofing) by placing their relay fingerprints in a text file located on their website. If no website is available DNS TXT records can be used instead.</small>
-                </div>
-              </div>
-              <div class="form-group row">
-                <label for="abuse" class="col-sm-3 col-form-label">Abuse Email </label>
-                <div class="col-sm-9">
-                  <input type="abuse" class="form-control" id="abuse" name="abuse">
-                  <small id="abuse-help" class="form-text text-muted">Abuse email address where abuse emails should be send</small>
-                </div>
-              </div>
-              <div class="form-group row">
-                <label for="pgp" class="col-sm-3 col-form-label">PGP Fingerprint </label>
-                <div class="col-sm-9">
-                  <div class="input-group mb-2">
-                    <div class="input-group-prepend">
-                      <div class="input-group-text">0x</div>
-                    </div>
-                    <input type="text" class="form-control" id="pgp" name="pgp" aria-describedby="pgp-help" maxlength="40">
-                  </div>
-                  <small id="pgp-help" class="form-text text-muted">PGP key fingerprint (40 characters long) without spaces. This key should be available on <a href="https://keys.openpgp.org">keys.openpgp.org</a>.</small>
-                </div>
-              </div>
-              <div class="form-group row">
-                <label for="keybase" class="col-sm-3 col-form-label">keybase.io Username </label>
-                <div class="col-sm-9">
-                  <input type="text" class="form-control" id="keybase" name="keybase" maxlength="49">
-                </div>
-              </div>
-              <div class="form-group row">
-                <label for="twitter" class="col-sm-3 col-form-label">Twitter Username </label>
-                <div class="col-sm-9">
-                  <div class="input-group mb-2">
-                    <div class="input-group-prepend">
-                      <div class="input-group-text">@</div>
-                    </div>
-                    <input type="text" class="form-control" id="twitter" name="twitter" maxlength="15">
-                  </div>
-                </div>
-              </div>
-              <div class="form-group row">
-                <label for="mastodon" class="col-sm-3 col-form-label">Mastodon Profile </label>
-                <div class="col-sm-9">
-                  <input type="text" class="form-control" id="mastodon" name="mastodon" maxlength="253">
-                  <small id="mastodon-help" class="form-text text-muted">URL pointing to the Mastodon profile.</small>
-                </div>
-              </div>
-              <div class="form-group row">
-                <label for="matrix" class="col-sm-3 col-form-label"><a href="https://matrix.org/">Matrix</a> <a href="https://matrix.org/docs/spec/appendices#user-identifiers">user identifier</a> </label>
-                <div class="col-sm-9">
-                  <input type="text" class="form-control" id="matrix" name="matrix">
-                </div>
-              </div>              
-              <div class="form-group row">
-                <label for="xmpp" class="col-sm-3 col-form-label">XMPP Handle </label>
-                <div class="col-sm-9">
-                  <input type="text" class="form-control" id="xmpp" name="xmpp" maxlength="253">
-                </div>
-              </div>
-              <div class="form-group row">
-                <label for="otr3" class="col-sm-3 col-form-label">OTR v3 </label>
-                <div class="col-sm-9">
-                  <input type="text" class="form-control" id="otr3" name="otr3" maxlength="40">
-                  <small id="otr3-help" class="form-text text-muted">OTR v3 key fingerprint without spaces. Case in-sensitive. This key fingerprint relates to the xmpp address given in the xmpp field.</small>
-                </div>
-              </div>
-            </div>
-          </div>
-          <br/>
-          <div class="card">
-            <div class="card-header">Hoster Information</div>
-            <div class="card-body">
-              <div class="form-group row">
-                <label for="hoster" class="col-sm-3 col-form-label">Where did you order your server? </label>
-                <div class="col-sm-9">
-                  <input type="text" class="form-control" id="hoster" name="hoster" aria-describedby="hoster-help" maxlength="253">
-                  <small id="hoster-help" class="form-text text-muted">Commercial hoster domain where this server has been ordered. This is supposed to help other relay operators and future relay operators to find hosting providers.</small>
-                </div>
-              </div>
-              <div class="form-group row">
-                <label for="cost" class="col-sm-3 col-form-label">Monthly Cost </label>
-                <div class="col-sm-9">
-                  <div class="input-group">
-                    <input type="text" class="form-control" id="cost" name="cost" aria-describedby="cost-help" maxlength="12">
-                    <div class="input-group-append">
-                      <button class="btn btn-outline-secondary dropdown-toggle curreny-button" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">USD</button>
-                      <div class="dropdown-menu currency-dropdown">
-                        <a class="dropdown-item" value="USD" href="#">USD</a>
-                        <a class="dropdown-item" value="EUR" href="#">EUR</a>
-                        <a class="dropdown-item" value="GBP" href="#">GBP</a>
-                        <a class="dropdown-item" value="AUD" href="#">AUD</a>
-                        <a class="dropdown-item" value="CHF" href="#">CHF</a>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="form-group row">
-                <label for="uplinkbw" class="col-sm-3 col-form-label">Uplink Bandwidth (Mbit/s)</label>
-                <div class="col-sm-9">
-                  <input type="text" class="form-control" id="uplinkbw" name="uplinkbw" aria-describedby="uplinkbw-help" maxlength="6">
-                  <small id="uplinkbw-help" class="form-text text-muted">Logical network interface speed in Mbit/s (1Mbit/s = 1 000 000 Bit/s) or the value of RelayBandwidthRate in your torrc setting (whatever is smaller). For asymetrical uplinks specify the lower of up- and download bandwidth.</small>
-                </div>
-              </div>
-              <div class="form-group row">
-                <label for="trafficacct" class="col-sm-3 col-form-label">Traffic Accounting</label>
-                <div class="col-sm-9">
-                  <input type="radio" name="trafficaccttype" value="unmetered" class="dont-generate"> Unmetered &nbsp;&nbsp;&nbsp;
-                  <input type="radio" name="trafficaccttype" value="metered" class="dont-generate"> Metered &nbsp;&nbsp;&nbsp;
-                  <input type="radio" name="trafficaccttype" value="dontknow" class="dont-generate" checked> Don't know
-                  <input type="text" class="form-control hide dont-generate" id="trafficacct" name="trafficacct" aria-describedby="trafficacct-help" maxlength="9">
-                  <small id="trafficacct-help" class="form-text text-muted">States if this is an unmetered or metered offering. In case of metered bandwidth the monthly included outbound (TX) traffic in GiB (GibiByte) MUST be provided. If no bandwidth is included, this value MUST be set to 0. If the hoster meters in+outbound the hoster provided value must be divided by two.<br/><br/>On a server with multiple tor instances the total available monthly traffic of the server MUST be divided by the number of tor relay instances running on it.</small>
-                </div>
-              </div>
-              <div class="form-group row">
-                <label for="memory" class="col-sm-3 col-form-label">Memory (MB)</label>
-                <div class="col-sm-9">
-                  <input type="text" class="form-control" id="memory" name="memory" aria-describedby="memory-help" maxlength="9">
-                  <small id="memory-help" class="form-text text-muted">Non-persistent memory (RAM) available on this server - measured in MB (Mebibytes). (this is the output of 'free -m' on most Unix-based systems.)</small>
-                </div>
-              </div>
-              <div class="form-group row">
-                <label for="cpu" class="col-sm-3 col-form-label">CPU</label>
-                <div class="col-sm-9">
-                  <input type="text" class="form-control" id="cpu" name="cpu" aria-describedby="cpu-help" maxlength="14">
-                  <small id="cpu-help" class="form-text text-muted">Only relevant for relays running on bare metal. String without spaces describing the used CPU model. Example: i5-8400</small>
-                </div>
-              </div>
-              <div class="form-group row">
-                <label for="virtualization" class="col-sm-3 col-form-label">Virtualization</label>
-                <div class="col-sm-9">
-                  <select class="custom-select" id="virtualization" name="virtualization" aria-describedby="virtualization-help">
-                    <option value="dontknow" selected>Don't know / don't want to say</option>
-                    <option value="baremetal">baremetal</option>
-                    <option value="kvm">kvm</option>
-                    <option value="qemu">qemu</option>
-                    <option value="bochs">bochs</option>
-                    <option value="xen">xen</option>
-                    <option value="vmware">vmware</option>
-                    <option value="virtualbox">virtualbox</option>
-                    <option value="hyper-v">hyper-v</option>
-                    <option value="lxc">lxc</option>
-                    <option value="bhyve">bhyve</option>
-                    <option value="openvz">openvz</option>
-                    <option value="parallels">parallels</option>
-                    <option value="vmm">vmm</option>
-                    <option value="zvm">zvm</option>
-                  </select>
-                  <small id="virtualization-help" class="form-text text-muted">States the underlying virtualization technology used on which the OS is running. Use "baremetal" for bare-metal servers (not virtualized). Example: kvm</small>
-                </div>
-              </div>
-            </div>
-          </div>
-          <br/>
-          <div class="card">
-            <div class="card-header">Donation Information</div>
-            <div class="card-body">
-              <div class="form-group row">
-                <label for="btc" class="col-sm-3 col-form-label">Bitcoin Address</label>
-                <div class="col-sm-9">
-                  <input type="text" class="form-control" id="btc" name="btc" aria-describedby="bitcoin-help" maxlength="99">
-                  <small id="bitcoin-help" class="form-text text-muted">Bitcoin or OpenAlias address where people can send donations to support the operation of this Tor relay.</small>
-                </div>
-              </div>
-              <div class="form-group row">
-                <label for="zec" class="col-sm-3 col-form-label">Zcash Address</label>
-                <div class="col-sm-9">
-                  <input type="text" class="form-control" id="zec" name="zec" aria-describedby="zcash-help" maxlength="95">
-                  <small id="zcash-help" class="form-text text-muted">Zcash address where people are expected send donations to support the operation of this tor relay.</small>
-                </div>
-              </div>
-              <div class="form-group row">
-                <label for="xmr" class="col-sm-3 col-form-label">Monero Address</label>
-                <div class="col-sm-9">
-                  <input type="text" class="form-control" id="xmr" name="xmr" aria-describedby="xmr-help" maxlength="99">
-                  <small id="xmr-help" class="form-text text-muted">Monero or OpenAlias address where people can send donations to support the operation of this Tor relay.</small>
-                </div>
-              </div>
-              <div class="form-group row">
-                <label for="donationurl" class="col-sm-3 col-form-label">Donation URL</label>
-                <div class="col-sm-9">
-                  <input type="text" class="form-control" id="donationurl" name="donationurl" aria-describedby="donationurl-help" maxlength="253">
-                  <small id="donationurl-help" class="form-text text-muted">URL pointing to a website that contains donation information to support this tor relay. This MUST be an HTTPS url.</small>
-                </div>
-              </div>
-            </div>
-          </div>
-          <br/>
-          <div class="card">
-            <div class="card-header">Tor Configuration</div>
-            <div class="card-body">
-              <div class="form-group row">
-                <label for="offlinemasterkey" class="col-sm-3 col-form-label">Does this relay run in OfflineMasterKey mode?</label>
-                <div class="col-sm-9">
-                  <input type="radio" name="offlinemasterkey" value="y" class=""> Yes &nbsp;&nbsp;&nbsp;
-                  <input type="radio" name="offlinemasterkey" value="n" class=""> No &nbsp;&nbsp;&nbsp;
-                  <input type="radio" name="offlinemasterkey" value="dontknow" class="dont-generate" checked> Don't know / Don't want to say
-                  <small id="offlinemasterkey-help" class="form-text text-muted">Single character stating whether the <a href="https://www.torproject.org/docs/tor-manual.html.en#OfflineMasterKey">OfflineMasterKey</a> feature is enabled on this tor instance or not</small>
-                </div>
-              </div>
-              <div class="form-group row hide offlinemasterkey-y">
-                <label for="signingkeylifetime" class="col-sm-3 col-form-label">Signing Key Lifetime</label>
-                <div class="col-sm-9">
-                  <input type="text" class="form-control" id="signingkeylifetime" name="signingkeylifetime" aria-describedby="signingkeylifetime-help" maxlength="5">
-                  <small id="signingkeylifetime-help" class="form-text text-muted">Integer stating the <a href="https://www.torproject.org/docs/tor-manual.html.en#SigningKeyLifetime">signing key renewal interval</a> in days</small>
-                </div>
-              </div>
-              <div class="form-group row">
-                <label for="sandbox" class="col-sm-3 col-form-label">Has this relay Sandboxing enabled?</label>
-                <div class="col-sm-9">
-                  <input type="radio" name="sandbox" value="y" class=""> Yes &nbsp;&nbsp;&nbsp;
-                  <input type="radio" name="sandbox" value="n" class=""> No &nbsp;&nbsp;&nbsp;
-                  <input type="radio" name="sandbox" value="dontknow" class="dont-generate" checked> Don't know / Don't want to say
-                  <small id="sandbox-help" class="form-text text-muted">Single character stating whether this instance runs with <a href="https://www.torproject.org/docs/tor-manual.html.en#Sandbox">Sandbox</a> enabled</small>
-                </div>
-              </div>
-            </div>
-          </div>
-          <br/>
-          <div class="card">
-            <div class="card-header">OS Information</div>
-            <div class="card-body">
-              <div class="form-group row">
-                <label for="os" class="col-sm-3 col-form-label">Operating System</label>
-                <div class="col-sm-9">
-                  <input type="text" class="form-control" id="os" name="os" aria-describedby="os-help" maxlength="20" list="os-list">
-                  <datalist id="os-list">
-                    <option value="OpenBSD"></option>
-                    <option value="FreeBSD"></option>
-                    <option value="NetBSD"></option>
-                    <option value="debian"></option>
-                    <option value="ubuntu"></option>
-                    <option value="arch"></option>
-                    <option value="fedora"></option>
-                    <option value="centos"></option>
-                    <option value="alpine"></option>
-                  </datalist>
-                  <small id="os-help" class="form-text text-muted">String stating which OS distribution and version is used. Distribution and version is separated with a "/" sign. On platforms where the file <a href="https://www.freedesktop.org/software/systemd/man/os-release.html">/etc/os-release</a> is available os is created by taking the ID and VERSION_ID values. The version identifier is optional and may be omitted. The string is case-insensitive. For example: OpenBSD/6.1 or debian/9</small>
-                </div>
-              </div>
-            </div>
-            <div class="card-body">
-              <div class="form-group row">
-                <label for="tls" class="col-sm-3 col-form-label">TLS Library Used</label>
-                <div class="col-sm-9">
-                  <select class="custom-select" id="tls" name="tls" aria-describedby="tls-help">
-                    <option value="dontknow" selected>Don't know / don't want to say</option>
-                    <option value="openssl">openssl</option>
-                    <option value="libressl">libressl</option>
-                  </select>
-                  <small id="tls-help" class="form-text text-muted">String stating which tls library is used. For example: openssl</small>
-                </div>
-              </div>
-              <div class="form-group row">
-                <label for="dnslocalrootzone" class="col-sm-3 col-form-label">AES-NI</label>
-                <div class="col-sm-9">
-                  <input type="radio" name="aesni" value="y" class=""> Yes &nbsp;&nbsp;&nbsp;
-                  <input type="radio" name="aesni" value="n" class=""> No &nbsp;&nbsp;&nbsp;
-                  <input type="radio" name="aesni" value="dontknow" class="dont-generate" checked> Don't know / Don't want to say
-                  <small id="aesni-help" class="form-text text-muted">
-                    States whether AES-NI is available and used (checked) or not available/not used (unchecked)
-                  </small>
-                </div>
-              </div>
-              <div class="form-group row">
-                <label for="autoupdate" class="col-sm-3 col-form-label">Is your OS configured to install updates automatically?</label>
-                <div class="col-sm-9">
-                  <input type="radio" name="autoupdate" value="y" class=""> Yes &nbsp;&nbsp;&nbsp;
-                  <input type="radio" name="autoupdate" value="n" class=""> No &nbsp;&nbsp;&nbsp;
-                  <input type="radio" name="autoupdate" value="dontknow" class="dont-generate" checked> Don't know / Don't want to say
-                  <small id="autoupdate-help" class="form-text text-muted">
-                    Single character stating whether automatic (unnattended) updates are enabled or not
-                  </small>
-                </div>
-              </div>
-              <div class="form-group row">
-                <label for="confmgmt" class="col-sm-3 col-form-label">What configuration management do you use?</label>
-                <div class="col-sm-9">
-                  <select class="custom-select" id="confmgmt" name="confmgmt" aria-describedby="confmgmt-help">
-                    <option value="dontknow" selected>Don't know / don't want to say</option>
-                    <option value="manual">manual</option>
-                    <option value="ansible">ansible</option>
-                    <option value="chef">chef</option>
-                    <option value="puppet">puppet</option>
-                    <option value="salt">salt</option>
-                  </select>
-                  <small id="confmgmt-help" class="form-text text-muted">
-                    States what configuration managment system is used. Set to "manual" for no configuration management. For example: ansible,chef,puppet
-                  </small>
-                </div>
-              </div>
-            </div>
-          </div>
-          <br/>
-          <div class="card">
-            <div class="card-header">Relay Type</div>
-            <div class="card-body">
-              <input type="radio" name="relay-type" value="exit" class="dont-generate"> Exit &nbsp;&nbsp;&nbsp;
-              <input type="radio" name="relay-type" value="no-exit" class="dont-generate" checked> Non-exit relay
-            </div>
-          </div>
-          <br/>
-          <div class="card exit-relay-only">
-            <div class="card-header">DNS Information</div>
-            <div class="card-body">
-              <div class="form-group row exit-relay-only">
-                <label for="dnslocation" class="col-sm-3 col-form-label">Where is the resolver located in relation to this exit relay?</label>
-                <div class="col-sm-9">
-                  <select class="custom-select dnslocation-select mb-2" id="dnslocation" aria-label="Primary resolver">
-                    <option value="dontknow" selected>Don't know / don't want to say</option>
-                    <option value="local">local</option>
-                    <option value="sameas">sameas</option>
-                    <option value="remote">remote</option>
-                  </select>
-                  <select class="custom-select dnslocation-select mb-2" aria-label="Second resolver">
-                    <option value="" selected>No second resolver</option>
-                    <option value="local">local</option>
-                    <option value="sameas">sameas</option>
-                    <option value="remote">remote</option>
-                  </select>
-                  <select class="custom-select dnslocation-select" aria-label="Third resolver">
-                    <option value="" selected>No third resolver</option>
-                    <option value="local">local</option>
-                    <option value="sameas">sameas</option>
-                    <option value="remote">remote</option>
-                  </select>
-                  <small id="dnslocation-help" class="form-text text-muted">
-                    This field is only relevant for exit relays, non-exit relays SHOULD NOT set this field.
-                    String describing the location of the used DNS resolver in relation to the exit relay.
+    <div class="page">
+      <header class="page-header">
+        <div>
+          <h1>Tor ContactInfo Generator</h1>
+          <p class="subtitle">
+            Build a ContactInfo string conforming to
+            <a href="https://nusenu.github.io/ContactInfo-Information-Sharing-Specification/">this specification</a>.
+            Copy the generated line into your relay's torrc and reload Tor.
+          </p>
+        </div>
+        <button id="theme-toggle" type="button" class="theme-toggle" aria-pressed="false">Dark mode</button>
+      </header>
 
-                    <ul>
-                      <li><b>local</b> means the resolver is running on the same host as the tor process.</li>
-                      <li><b>sameas</b> means the resolver is running on the same autonomous system as the exit relay and queries to the resolver do not cross another AS before reaching the resolver.</li>
-                      <li><b>remote</b> means the resolver is running on a system outside the exit relay's autonomous system</li>
-                    </ul>
-
-                    Multiple options may apply and MUST be separated using a comma. The order is relevant, the primary resolver MUST appear first followed by fallback resolvers.
-                  </small>
+      <form id="contactinfo" class="layout" novalidate>
+        <div class="panels">
+          <details class="panel" open>
+            <summary>
+              <span>Contact</span>
+              <span class="count" data-count></span>
+            </summary>
+            <div class="field-grid">
+              <label class="field half" for="email">
+                <span class="label">Email</span>
+                <input type="email" class="input" id="email" name="email" autocomplete="email">
+                <span class="help">Technical contact email. <code>@</code> is emitted as <code>[]</code>.</span>
+              </label>
+              <label class="field half" for="abuse">
+                <span class="label">Abuse email</span>
+                <input type="email" class="input" id="abuse" name="abuse">
+                <span class="help">Abuse contact address. <code>@</code> is emitted as <code>[]</code>.</span>
+              </label>
+              <label class="field" for="url">
+                <span class="label">URL</span>
+                <input type="text" class="input" id="url" name="url" maxlength="400" placeholder="https://example.com">
+                <span class="help">Website of the entity responsible for this relay. Requires a proof method.</span>
+              </label>
+              <fieldset class="field">
+                <legend class="label">Proof method
+                  <span class="tip" title="The proof field lets others verify that the URL belongs to you. It is ignored when no URL is set.">?</span>
+                </legend>
+                <div class="segmented">
+                  <label><input type="radio" name="proof" value="uri-rsa"><span>uri-rsa</span></label>
+                  <label><input type="radio" name="proof" value="dns-rsa"><span>dns-rsa</span></label>
+                  <label><input type="radio" name="proof" value="dontknow" class="dont-generate" checked><span>None</span></label>
                 </div>
-              </div>
-              <div class="form-group row exit-relay-only">
-                <label for="dnsqname" class="col-sm-3 col-form-label">Does your resolver perform DNS QNAME minimization?</label>
-                <div class="col-sm-9">
-                  <input type="radio" name="dnsqname" value="y" class=""> Yes &nbsp;&nbsp;&nbsp;
-                  <input type="radio" name="dnsqname" value="n" class=""> No &nbsp;&nbsp;&nbsp;
-                  <input type="radio" name="dnsqname" value="dontknow" class="dont-generate" checked> Don't know / Don't want to say
-                  <small id="dnsqname-help" class="form-text text-muted">
-                    This field is only relevant for exit relays, non-exit relays SHOULD NOT set this field.
-                    Character stating whether this exit relay is performing DNS QNAME minimization ("y") or not ("n"). QNAME minimization is defined in <a href="https://datatracker.ietf.org/doc/rfc7816/">RFC7816</a>
-                  </small>
+                <span class="help">uri-rsa is recommended when you have a website; dns-rsa uses DNS TXT records.</span>
+              </fieldset>
+              <label class="field half" for="pgp">
+                <span class="label">PGP fingerprint</span>
+                <div class="input-affix">
+                  <span>0x</span>
+                  <input type="text" class="input" id="pgp" name="pgp" maxlength="40" spellcheck="false">
                 </div>
-              </div>
-              <div class="form-group row exit-relay-only">
-                <label for="dnssec" class="col-sm-3 col-form-label">Does your resolver perform DNSSEC validation?</label>
-                <div class="col-sm-9">
-                  <input type="radio" name="dnssec" value="y" class=""> Yes &nbsp;&nbsp;&nbsp;
-                  <input type="radio" name="dnssec" value="n" class=""> No &nbsp;&nbsp;&nbsp;
-                  <input type="radio" name="dnssec" value="dontknow" class="dont-generate" checked> Don't know / Don't want to say
-                  <small id="dnssec-help" class="form-text text-muted">
-                    States if this relay performs DNSSEC validation.
-                  </small>
+                <span class="help">40 hex characters without spaces. Publish it on keys.openpgp.org.</span>
+              </label>
+              <label class="field half" for="keybase">
+                <span class="label">Keybase username</span>
+                <input type="text" class="input" id="keybase" name="keybase" maxlength="49">
+              </label>
+              <label class="field half" for="twitter">
+                <span class="label">Twitter username</span>
+                <div class="input-affix">
+                  <span>@</span>
+                  <input type="text" class="input" id="twitter" name="twitter" maxlength="15">
                 </div>
-              </div>
-              <div class="form-group row exit-relay-only">
-                <label for="dnslocalrootzone" class="col-sm-3 col-form-label">Does your resolver run the root zone on loopback?</label>
-                <div class="col-sm-9">
-                  <input type="radio" name="dnslocalrootzone" value="y" class=""> Yes &nbsp;&nbsp;&nbsp;
-                  <input type="radio" name="dnslocalrootzone" value="n" class=""> No &nbsp;&nbsp;&nbsp;
-                  <input type="radio" name="dnslocalrootzone" value="dontknow" class="dont-generate" checked> Don't know / Don't want to say
-                  <small id="dnslocalrootzone-help" class="form-text text-muted">
-                    This field is only relevant for exit relays, non-exit relays SHOULD NOT set this field.
-
-                    States whether this exit relay is running the DNS root zone on loopback (checked) to avoid latency and information disclosure to DNS root servers or not (unchecked). This is defined in <a href="https://tools.ietf.org/html/rfc7706">RFC7706</a>.
-                  </small>
-                </div>
-              </div>
+              </label>
+              <label class="field half" for="mastodon">
+                <span class="label">Mastodon profile</span>
+                <input type="url" class="input" id="mastodon" name="mastodon" maxlength="253" placeholder="https://mastodon.social/@user">
+              </label>
+              <label class="field half" for="matrix">
+                <span class="label">Matrix user ID</span>
+                <input type="text" class="input" id="matrix" name="matrix" placeholder="@user:example.com">
+              </label>
+              <label class="field half" for="xmpp">
+                <span class="label">XMPP handle</span>
+                <input type="text" class="input" id="xmpp" name="xmpp" maxlength="253">
+                <span class="help"><code>@</code> is emitted as <code>[]</code>.</span>
+              </label>
+              <label class="field half" for="otr3">
+                <span class="label">OTR v3 fingerprint</span>
+                <input type="text" class="input" id="otr3" name="otr3" maxlength="40" spellcheck="false">
+                <span class="help">40 hex characters, related to the XMPP handle.</span>
+              </label>
             </div>
-          </div>
-          <br/>
-          <input id="ciissversion" name="ciissversion" value="2" class="hide" />
-          <button id="generate-button" type="submit" class="btn btn-primary">Generate</button>
-          <br/><br/>
-          Copy the following line into your torrc configuration file and reload your tor daemon:
-          <textarea id="result" readonly style="width: 100%; border: 0px">
+          </details>
 
-          </textarea>
-        </form>
-      </div>
-      <div class="row">
-        <p class="text-center footer">
-          &copy; 2018
-          | Based on a <a href="https://nusenu.github.io/ContactInfo-Information-Sharing-Specification/">specification</a> by <a href="https://mastodon.social/@nusenu">nusenu</a>
-          | Created by <a href="https://eran.sandler.co.il">Eran Sandler</a>
-          | <a href="https://github.com/erans/torcontactinfogenerator">Code repo</a>
-        </p>
-      </div>
+          <details class="panel">
+            <summary>
+              <span>Hosting</span>
+              <span class="count" data-count></span>
+            </summary>
+            <div class="field-grid">
+              <label class="field" for="hoster">
+                <span class="label">Hoster</span>
+                <input type="text" class="input" id="hoster" name="hoster" maxlength="253" placeholder="www.example-hoster.com">
+                <span class="help">Commercial hoster domain (no protocol, no trailing slash). Omit if you are your own ISP.</span>
+              </label>
+              <label class="field half" for="cost">
+                <span class="label">Monthly cost
+                  <span class="tip" title="Monthly hosting cost for the server, excluding your management time. Divide by the number of Tor instances on the server.">?</span>
+                </span>
+                <div class="inline-fields">
+                  <input type="text" class="input" id="cost" name="cost" maxlength="12" inputmode="decimal" placeholder="10.70">
+                  <select id="currency" class="select dont-generate" aria-label="Currency">
+                    <option value="USD" selected>USD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="GBP">GBP</option>
+                    <option value="AUD">AUD</option>
+                    <option value="CHF">CHF</option>
+                  </select>
+                </div>
+                <span class="help">Two decimal places, e.g. <code>10.70</code>.</span>
+              </label>
+              <label class="field half" for="uplinkbw">
+                <span class="label">Uplink bandwidth (Mbit/s)</span>
+                <input type="text" class="input" id="uplinkbw" name="uplinkbw" maxlength="6" inputmode="numeric">
+                <span class="help">Interface speed or RelayBandwidthRate, whichever is smaller. Divide per Tor instance.</span>
+              </label>
+              <fieldset class="field half">
+                <legend class="label">Traffic accounting</legend>
+                <div class="segmented">
+                  <label><input type="radio" name="trafficaccttype" value="unmetered" class="dont-generate"><span>Unmetered</span></label>
+                  <label><input type="radio" name="trafficaccttype" value="metered" class="dont-generate"><span>Metered</span></label>
+                  <label><input type="radio" name="trafficaccttype" value="dontknow" class="dont-generate" checked><span>Don't know</span></label>
+                </div>
+              </fieldset>
+              <label class="field half" id="trafficacct-group" for="trafficacct" hidden>
+                <span class="label">Monthly traffic (GiB)</span>
+                <input type="text" class="input dont-generate" id="trafficacct" name="trafficacct" maxlength="9" inputmode="numeric">
+                <span class="help">Included outbound traffic; <code>0</code> if none. Divide per Tor instance.</span>
+              </label>
+              <label class="field half" for="memory">
+                <span class="label">Memory (MB)</span>
+                <input type="text" class="input" id="memory" name="memory" maxlength="9" inputmode="numeric">
+                <span class="help">Output of <code>free -m</code>, divided per Tor instance.</span>
+              </label>
+              <label class="field half" for="cpu">
+                <span class="label">CPU</span>
+                <input type="text" class="input" id="cpu" name="cpu" maxlength="14" placeholder="i5-8400">
+                <span class="help">Bare-metal CPU model, no spaces.</span>
+              </label>
+              <label class="field half" for="virtualization">
+                <span class="label">Virtualization</span>
+                <select class="select" id="virtualization" name="virtualization">
+                  <option value="dontknow" selected>Don't know / don't want to say</option>
+                  <option value="baremetal">baremetal</option>
+                  <option value="kvm">kvm</option>
+                  <option value="qemu">qemu</option>
+                  <option value="bochs">bochs</option>
+                  <option value="xen">xen</option>
+                  <option value="vmware">vmware</option>
+                  <option value="virtualbox">virtualbox</option>
+                  <option value="hyper-v">hyper-v</option>
+                  <option value="lxc">lxc</option>
+                  <option value="bhyve">bhyve</option>
+                  <option value="openvz">openvz</option>
+                  <option value="parallels">parallels</option>
+                  <option value="vmm">vmm</option>
+                  <option value="zvm">zvm</option>
+                </select>
+              </label>
+            </div>
+          </details>
+
+          <details class="panel">
+            <summary>
+              <span>Donations</span>
+              <span class="count" data-count></span>
+            </summary>
+            <div class="field-grid">
+              <label class="field half" for="btc">
+                <span class="label">Bitcoin address</span>
+                <input type="text" class="input" id="btc" name="btc" maxlength="99">
+                <span class="help">Bitcoin or OpenAlias address.</span>
+              </label>
+              <label class="field half" for="zec">
+                <span class="label">Zcash address</span>
+                <input type="text" class="input" id="zec" name="zec" maxlength="95">
+              </label>
+              <label class="field half" for="xmr">
+                <span class="label">Monero address</span>
+                <input type="text" class="input" id="xmr" name="xmr" maxlength="99">
+                <span class="help">Monero or OpenAlias address.</span>
+              </label>
+              <label class="field half" for="donationurl">
+                <span class="label">Donation URL</span>
+                <input type="url" class="input" id="donationurl" name="donationurl" maxlength="253" placeholder="https://example.com/donate">
+                <span class="help">Must be HTTPS.</span>
+              </label>
+            </div>
+          </details>
+
+          <details class="panel">
+            <summary>
+              <span>Tor configuration</span>
+              <span class="count" data-count></span>
+            </summary>
+            <div class="field-grid">
+              <fieldset class="field half">
+                <legend class="label">OfflineMasterKey
+                  <span class="tip" title="Single character stating whether the OfflineMasterKey feature is enabled on this Tor instance (y) or not (n).">?</span>
+                </legend>
+                <div class="segmented">
+                  <label><input type="radio" name="offlinemasterkey" value="y"><span>Yes</span></label>
+                  <label><input type="radio" name="offlinemasterkey" value="n"><span>No</span></label>
+                  <label><input type="radio" name="offlinemasterkey" value="dontknow" class="dont-generate" checked><span>Don't know</span></label>
+                </div>
+              </fieldset>
+              <label class="field half" id="signingkeylifetime-group" for="signingkeylifetime" hidden>
+                <span class="label">Signing key lifetime (days)</span>
+                <input type="text" class="input" id="signingkeylifetime" name="signingkeylifetime" maxlength="5" inputmode="numeric">
+                <span class="help">SigningKeyLifetime renewal interval in days.</span>
+              </label>
+              <fieldset class="field half">
+                <legend class="label">Sandboxing
+                  <span class="tip" title="Whether this Tor instance runs with Sandbox enabled.">?</span>
+                </legend>
+                <div class="segmented">
+                  <label><input type="radio" name="sandbox" value="y"><span>Yes</span></label>
+                  <label><input type="radio" name="sandbox" value="n"><span>No</span></label>
+                  <label><input type="radio" name="sandbox" value="dontknow" class="dont-generate" checked><span>Don't know</span></label>
+                </div>
+              </fieldset>
+            </div>
+          </details>
+
+          <details class="panel">
+            <summary>
+              <span>OS &amp; software</span>
+              <span class="count" data-count></span>
+            </summary>
+            <div class="field-grid">
+              <label class="field half" for="os">
+                <span class="label">Operating system</span>
+                <input type="text" class="input" id="os" name="os" maxlength="20" list="os-list" placeholder="debian/13">
+                <datalist id="os-list">
+                  <option value="OpenBSD"></option>
+                  <option value="FreeBSD"></option>
+                  <option value="NetBSD"></option>
+                  <option value="debian"></option>
+                  <option value="ubuntu"></option>
+                  <option value="arch"></option>
+                  <option value="fedora"></option>
+                  <option value="centos"></option>
+                  <option value="alpine"></option>
+                </datalist>
+                <span class="help">Distribution and optional version separated by <code>/</code>.</span>
+              </label>
+              <label class="field half" for="tls">
+                <span class="label">TLS library</span>
+                <select class="select" id="tls" name="tls">
+                  <option value="dontknow" selected>Don't know / don't want to say</option>
+                  <option value="openssl">openssl</option>
+                  <option value="libressl">libressl</option>
+                </select>
+              </label>
+              <fieldset class="field half">
+                <legend class="label">AES-NI</legend>
+                <div class="segmented">
+                  <label><input type="radio" name="aesni" value="y"><span>Yes</span></label>
+                  <label><input type="radio" name="aesni" value="n"><span>No</span></label>
+                  <label><input type="radio" name="aesni" value="dontknow" class="dont-generate" checked><span>Don't know</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="field half">
+                <legend class="label">Automatic updates</legend>
+                <div class="segmented">
+                  <label><input type="radio" name="autoupdate" value="y"><span>Yes</span></label>
+                  <label><input type="radio" name="autoupdate" value="n"><span>No</span></label>
+                  <label><input type="radio" name="autoupdate" value="dontknow" class="dont-generate" checked><span>Don't know</span></label>
+                </div>
+              </fieldset>
+              <label class="field half" for="confmgmt">
+                <span class="label">Configuration management</span>
+                <select class="select" id="confmgmt" name="confmgmt">
+                  <option value="dontknow" selected>Don't know / don't want to say</option>
+                  <option value="manual">manual</option>
+                  <option value="ansible">ansible</option>
+                  <option value="chef">chef</option>
+                  <option value="puppet">puppet</option>
+                  <option value="salt">salt</option>
+                </select>
+              </label>
+            </div>
+          </details>
+
+          <details class="panel">
+            <summary>
+              <span>Relay type &amp; DNS</span>
+              <span class="count" data-count></span>
+            </summary>
+            <div class="field-grid">
+              <fieldset class="field">
+                <legend class="label">Relay type</legend>
+                <div class="segmented">
+                  <label><input type="radio" name="relay-type" value="exit" class="dont-generate"><span>Exit</span></label>
+                  <label><input type="radio" name="relay-type" value="no-exit" class="dont-generate" checked><span>Non-exit relay</span></label>
+                </div>
+              </fieldset>
+              <div class="field exit-relay-only" id="dns-fields" hidden>
+                <span class="label">DNS resolver locations
+                  <span class="tip" title="local: resolver runs on the same host as Tor. sameas: resolver is in the same AS and queries do not cross another AS. remote: resolver is outside the exit relay's AS. Order is primary first, then fallbacks.">?</span>
+                </span>
+                <div class="resolver-row">
+                  <label class="resolver"><span class="sub-label">Primary</span>
+                    <select class="select dnslocation-select" id="dnslocation">
+                      <option value="dontknow" selected>Don't know</option>
+                      <option value="local">local</option>
+                      <option value="sameas">sameas</option>
+                      <option value="remote">remote</option>
+                    </select>
+                  </label>
+                  <label class="resolver"><span class="sub-label">Second</span>
+                    <select class="select dnslocation-select">
+                      <option value="" selected>None</option>
+                      <option value="local">local</option>
+                      <option value="sameas">sameas</option>
+                      <option value="remote">remote</option>
+                    </select>
+                  </label>
+                  <label class="resolver"><span class="sub-label">Third</span>
+                    <select class="select dnslocation-select">
+                      <option value="" selected>None</option>
+                      <option value="local">local</option>
+                      <option value="sameas">sameas</option>
+                      <option value="remote">remote</option>
+                    </select>
+                  </label>
+                </div>
+                <span class="help">Only relevant for exit relays; multiple locations are joined with commas in order.</span>
+              </div>
+              <fieldset class="field half exit-relay-only" hidden>
+                <legend class="label">DNS QNAME minimization</legend>
+                <div class="segmented">
+                  <label><input type="radio" name="dnsqname" value="y"><span>Yes</span></label>
+                  <label><input type="radio" name="dnsqname" value="n"><span>No</span></label>
+                  <label><input type="radio" name="dnsqname" value="dontknow" class="dont-generate" checked><span>Don't know</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="field half exit-relay-only" hidden>
+                <legend class="label">DNSSEC validation</legend>
+                <div class="segmented">
+                  <label><input type="radio" name="dnssec" value="y"><span>Yes</span></label>
+                  <label><input type="radio" name="dnssec" value="n"><span>No</span></label>
+                  <label><input type="radio" name="dnssec" value="dontknow" class="dont-generate" checked><span>Don't know</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="field half exit-relay-only" hidden>
+                <legend class="label">Root zone on loopback</legend>
+                <div class="segmented">
+                  <label><input type="radio" name="dnslocalrootzone" value="y"><span>Yes</span></label>
+                  <label><input type="radio" name="dnslocalrootzone" value="n"><span>No</span></label>
+                  <label><input type="radio" name="dnslocalrootzone" value="dontknow" class="dont-generate" checked><span>Don't know</span></label>
+                </div>
+              </fieldset>
+            </div>
+          </details>
+        </div>
+
+        <aside class="preview" aria-label="Generated ContactInfo">
+          <div class="preview-head">
+            <h2>ContactInfo</h2>
+            <button id="copy-button" type="button" class="btn primary">Copy</button>
+          </div>
+          <textarea id="result" readonly rows="6" spellcheck="false" aria-label="Generated ContactInfo string"></textarea>
+          <ul id="issues" class="issues" aria-live="polite" hidden></ul>
+          <p class="preview-help">Updates as you type. Whitespace in values becomes <code>_</code>.</p>
+        </aside>
+
+        <input type="hidden" id="ciissversion" name="ciissversion" value="2">
+      </form>
+
+      <footer class="footer">
+        &copy; 2018 | Based on a
+        <a href="https://nusenu.github.io/ContactInfo-Information-Sharing-Specification/">specification</a>
+        by <a href="https://mastodon.social/@nusenu">nusenu</a> |
+        Created by <a href="https://eran.sandler.co.il">Eran Sandler</a> |
+        <a href="https://github.com/erans/torcontactinfogenerator">Code repo</a>
+      </footer>
     </div>
-
-    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js" integrity="sha384-smHYKdLADwkXOn1EmN1qk/HfnUcbVRZyYmZ4qpPea6sjB/pTJ0euyQp0Mk8ck+5T" crossorigin="anonymous"></script>
     <script src="main.js"></script>
   </body>
 </html>
