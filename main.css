@@ -1,3 +1,95 @@
+:root {
+  --bg: #fff;
+  --fg: #212529;
+  --card-bg: #fff;
+  --card-header-bg: rgba(0, 0, 0, 0.03);
+  --border: rgba(0, 0, 0, 0.125);
+  --input-bg: #fff;
+  --input-fg: #495057;
+  --input-border: #ced4da;
+  --input-group-bg: #e9ecef;
+  --muted: #6c757d;
+  --link: #007bff;
+  --result-bg: #c0c0c0;
+  --footer: #c0c0c0;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #181a1b;
+  --fg: #e9ecef;
+  --card-bg: #1f2326;
+  --card-header-bg: #262b2f;
+  --border: #343a40;
+  --input-bg: #252a2e;
+  --input-fg: #dee2e6;
+  --input-border: #495057;
+  --input-group-bg: #2b3035;
+  --muted: #adb5bd;
+  --link: #6ea8fe;
+  --result-bg: #343a40;
+  --footer: #6c757d;
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+}
+
+a {
+  color: var(--link);
+}
+
+.card {
+  background-color: var(--card-bg);
+  border-color: var(--border);
+}
+
+.card-header {
+  background-color: var(--card-header-bg);
+  border-bottom-color: var(--border);
+}
+
+.form-control,
+.custom-select {
+  background-color: var(--input-bg);
+  color: var(--input-fg);
+  border-color: var(--input-border);
+}
+
+.form-control:focus,
+.custom-select:focus {
+  background-color: var(--input-bg);
+  color: var(--input-fg);
+  border-color: #80bdff;
+}
+
+.input-group-text {
+  background-color: var(--input-group-bg);
+  color: var(--input-fg);
+  border-color: var(--input-border);
+}
+
+.text-muted {
+  color: var(--muted) !important;
+}
+
+.btn-outline-secondary {
+  color: var(--input-fg);
+  border-color: var(--input-border);
+}
+
+.btn-outline-secondary:hover {
+  color: #fff;
+  background-color: #6c757d;
+  border-color: #6c757d;
+}
+
+[data-theme="dark"] .custom-select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 5'%3e%3cpath fill='%23dee2e6' d='M2 0L0 2h4zm0 5L0 3h4z'/%3e%3c/svg%3e");
+}
+
 .container {
   max-width: 680px;
 }
@@ -15,7 +107,7 @@ small {
 }
 
 .footer {
-  color: #c0c0c0;
+  color: var(--footer);
   margin-top: 20px;
   width: 100%;
   text-align: center;
@@ -23,12 +115,14 @@ small {
 }
 
 .footer a {
-  color: #c0c0c0;
+  color: var(--footer);
   text-decoration: underline;
 }
 
 #result {
   height: 100px;
+  background-color: var(--result-bg);
+  color: var(--fg);
 }
 
 .hide {
