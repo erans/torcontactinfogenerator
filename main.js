@@ -138,4 +138,29 @@ $(document).ready( function() {
   });
 
   $($("input[name=relay-type]")[1]).click();
+
+  var themeToggle = $("#theme-toggle");
+
+  function updateThemeButton() {
+    var isDark = document.documentElement.getAttribute("data-theme") == "dark";
+    themeToggle.text(isDark ? "Light mode" : "Dark mode").attr("aria-pressed", isDark);
+  }
+
+  themeToggle.click(function() {
+    var theme = document.documentElement.getAttribute("data-theme") == "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", theme);
+    try { localStorage.setItem("theme", theme); } catch (e) {}
+    updateThemeButton();
+  });
+
+  updateThemeButton();
+
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(event) {
+    var stored;
+    try { stored = localStorage.getItem("theme"); } catch (e) {}
+    if (!stored) {
+      document.documentElement.setAttribute("data-theme", event.matches ? "dark" : "light");
+      updateThemeButton();
+    }
+  });
 });
