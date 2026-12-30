@@ -173,7 +173,23 @@
               <div class="form-group row">
                 <label for="virtualization" class="col-sm-3 col-form-label">Virtualization</label>
                 <div class="col-sm-9">
-                  <input type="text" class="form-control" id="virtualization" name="virtualization" aria-describedby="virtualization-help">
+                  <select class="custom-select" id="virtualization" name="virtualization" aria-describedby="virtualization-help">
+                    <option value="dontknow" selected>Don't know / don't want to say</option>
+                    <option value="baremetal">baremetal</option>
+                    <option value="kvm">kvm</option>
+                    <option value="qemu">qemu</option>
+                    <option value="bochs">bochs</option>
+                    <option value="xen">xen</option>
+                    <option value="vmware">vmware</option>
+                    <option value="virtualbox">virtualbox</option>
+                    <option value="hyper-v">hyper-v</option>
+                    <option value="lxc">lxc</option>
+                    <option value="bhyve">bhyve</option>
+                    <option value="openvz">openvz</option>
+                    <option value="parallels">parallels</option>
+                    <option value="vmm">vmm</option>
+                    <option value="zvm">zvm</option>
+                  </select>
                   <small id="virtualization-help" class="form-text text-muted">States the underlying virtualization technology used on which the OS is running. Use "baremetal" for bare-metal servers (not virtualized). Example: kvm</small>
                 </div>
               </div>
@@ -251,7 +267,18 @@
               <div class="form-group row">
                 <label for="os" class="col-sm-3 col-form-label">Operating System</label>
                 <div class="col-sm-9">
-                  <input type="text" class="form-control" id="os" name="os" aria-describedby="os-help" maxlength="20">
+                  <input type="text" class="form-control" id="os" name="os" aria-describedby="os-help" maxlength="20" list="os-list">
+                  <datalist id="os-list">
+                    <option value="OpenBSD"></option>
+                    <option value="FreeBSD"></option>
+                    <option value="NetBSD"></option>
+                    <option value="debian"></option>
+                    <option value="ubuntu"></option>
+                    <option value="arch"></option>
+                    <option value="fedora"></option>
+                    <option value="centos"></option>
+                    <option value="alpine"></option>
+                  </datalist>
                   <small id="os-help" class="form-text text-muted">String stating which OS distribution and version is used. Distribution and version is separated with a "/" sign. On platforms where the file <a href="https://www.freedesktop.org/software/systemd/man/os-release.html">/etc/os-release</a> is available os is created by taking the ID and VERSION_ID values. The version identifier is optional and may be omitted. The string is case-insensitive. For example: OpenBSD/6.1 or debian/9</small>
                 </div>
               </div>
@@ -260,7 +287,11 @@
               <div class="form-group row">
                 <label for="tls" class="col-sm-3 col-form-label">TLS Library Used</label>
                 <div class="col-sm-9">
-                  <input type="text" class="form-control" id="tls" name="tls" aria-describedby="tls-help" maxlength="14">
+                  <select class="custom-select" id="tls" name="tls" aria-describedby="tls-help">
+                    <option value="dontknow" selected>Don't know / don't want to say</option>
+                    <option value="openssl">openssl</option>
+                    <option value="libressl">libressl</option>
+                  </select>
                   <small id="tls-help" class="form-text text-muted">String stating which tls library is used. For example: openssl</small>
                 </div>
               </div>
@@ -289,7 +320,14 @@
               <div class="form-group row">
                 <label for="confmgmt" class="col-sm-3 col-form-label">What configuration management do you use?</label>
                 <div class="col-sm-9">
-                  <input type="input" class="form-control" id="confmgmt" name="confmgmt" aria-describedby="confmgmt-help" maxlength="15">
+                  <select class="custom-select" id="confmgmt" name="confmgmt" aria-describedby="confmgmt-help">
+                    <option value="dontknow" selected>Don't know / don't want to say</option>
+                    <option value="manual">manual</option>
+                    <option value="ansible">ansible</option>
+                    <option value="chef">chef</option>
+                    <option value="puppet">puppet</option>
+                    <option value="salt">salt</option>
+                  </select>
                   <small id="confmgmt-help" class="form-text text-muted">
                     States what configuration managment system is used. Set to "manual" for no configuration management. For example: ansible,chef,puppet
                   </small>
@@ -312,7 +350,24 @@
               <div class="form-group row exit-relay-only">
                 <label for="dnslocation" class="col-sm-3 col-form-label">Where is the resolver located in relation to this exit relay?</label>
                 <div class="col-sm-9">
-                  <input type="text" class="form-control" id="dnslocation" name="dnslocation" aria-describedby="dnslocation-help">
+                  <select class="custom-select dnslocation-select mb-2" id="dnslocation" aria-label="Primary resolver">
+                    <option value="dontknow" selected>Don't know / don't want to say</option>
+                    <option value="local">local</option>
+                    <option value="sameas">sameas</option>
+                    <option value="remote">remote</option>
+                  </select>
+                  <select class="custom-select dnslocation-select mb-2" aria-label="Second resolver">
+                    <option value="" selected>No second resolver</option>
+                    <option value="local">local</option>
+                    <option value="sameas">sameas</option>
+                    <option value="remote">remote</option>
+                  </select>
+                  <select class="custom-select dnslocation-select" aria-label="Third resolver">
+                    <option value="" selected>No third resolver</option>
+                    <option value="local">local</option>
+                    <option value="sameas">sameas</option>
+                    <option value="remote">remote</option>
+                  </select>
                   <small id="dnslocation-help" class="form-text text-muted">
                     This field is only relevant for exit relays, non-exit relays SHOULD NOT set this field.
                     String describing the location of the used DNS resolver in relation to the exit relay.

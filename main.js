@@ -97,11 +97,25 @@ $(document).ready( function() {
     var selectsLength = selects.length;
     for (var i = 0; i < selectsLength; i++) {
       var element = $(selects[i]);
+      if (element.hasClass("dnslocation-select")) {
+        continue;
+      }
       var name = element.attr("id");
       var value = element.val();
-      if (value != "dontknow") {
+      if (value != "dontknow" && value != "") {
         result.push(name + ":" + value);
       }
+    }
+
+    var dnslocations = new Array();
+    $(".dnslocation-select").each(function(i, element) {
+      var value = $(element).val();
+      if (value != "" && value != "dontknow") {
+        dnslocations.push(value);
+      }
+    });
+    if (dnslocations.length > 0) {
+      result.push("dnslocation:" + dnslocations.join(","));
     }
 
     var trafficacct = $("input[name='trafficaccttype']:checked").val();
